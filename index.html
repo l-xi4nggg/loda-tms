@@ -1,0 +1,154 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#0d47a1"><title>LODA TMS（模拟）</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;background:#dfe6f0;color:#1b2333}
+#app{max-width:430px;margin:0 auto;min-height:100vh;background:#f6f8fb;position:relative;display:flex;flex-direction:column;box-shadow:0 0 20px #0002}
+.hd{background:#0d47a1;color:#fff;padding:14px 16px 12px;position:sticky;top:0;z-index:5}
+.hd .r{display:flex;align-items:center;gap:8px}.hd b{font-size:18px;flex:1}.hd .s{font-size:12px;opacity:.85;margin-top:4px}
+.demo{background:#fff3;border-radius:8px;padding:3px 6px;font-size:11px}
+.hd select{background:#fff2;color:#fff;border:1px solid #fff5;border-radius:8px;font-size:12px;padding:3px}
+.hd select option{color:#000}
+.bar{display:flex;gap:6px;padding:6px 12px;background:#fff8e1;font-size:12px;align-items:center;flex-wrap:wrap}
+.bar button{font-size:12px;padding:3px 8px;border-radius:8px;border:1px solid #e0c060;background:#fff}
+main{flex:1;padding-bottom:80px}
+.chips{display:flex;gap:6px;padding:10px 12px;overflow-x:auto}
+.chip{flex:none;font-size:13px;padding:6px 12px;border-radius:16px;background:#e8edf5;border:0;color:#334}.chip.on{background:#0d47a1;color:#fff}
+.sec{font-size:12px;color:#7a8597;padding:8px 16px 2px;font-weight:700}
+.t{margin:8px 12px;border-radius:14px;padding:12px;background:#fff;border:1px solid #e3e8ef;border-left:5px solid #90a4ae;cursor:pointer}
+.t.r{border-left-color:#e53935;background:#fff5f5}.t.y{border-left-color:#ffb300;background:#fffaf0}.t.b{border-left-color:#1e88e5}.t.w{border-left-color:#ffb300}.t.g{border-left-color:#43a047;opacity:.65}
+.t .n{font-size:15px;font-weight:700}.t .m{font-size:12px;color:#667;margin-top:4px;line-height:1.5}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:9px;margin-right:4px;background:#e3f2fd;color:#0d47a1}
+.st{font-size:11px;padding:2px 8px;border-radius:9px;font-weight:700;float:right}
+.s-进行中{background:#d6ecff;color:#0d47a1}.s-等待中{background:#ffe9b3;color:#8a5a00}.s-有风险{background:#ffd6d6;color:#b71c1c}.s-已完成{background:#d9f5dd;color:#1b6e2b}
+.bt{display:flex;gap:6px;margin-top:9px}.bt button{flex:1;font-size:13px;padding:8px 0;border-radius:9px;border:0;background:#eef2f8;font-weight:700}
+.empty{text-align:center;color:#99a;padding:40px 20px;font-size:14px}
+.fab{position:fixed;bottom:76px;width:58px;height:58px;border-radius:29px;background:#ff6f00;color:#fff;font-size:34px;border:0;box-shadow:0 3px 10px #0004;z-index:6;right:max(16px,calc(50vw - 199px))}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;display:flex;background:#fff;border-top:1px solid #e3e8ef;z-index:6}
+.nav button{flex:1;border:0;background:none;padding:9px 0 11px;font-size:11px;color:#889;position:relative}.nav button.on{color:#0d47a1;font-weight:700}.nav i{display:block;font-style:normal;font-size:19px}
+.badge{position:absolute;top:4px;left:55%;background:#e53935;color:#fff;border-radius:9px;font-size:10px;padding:0 5px}
+.f{padding:6px 16px}.lb{font-size:13px;color:#556;margin:14px 0 6px;font-weight:600}
+input,textarea,select.in{width:100%;border:1px solid #cfd8e3;border-radius:11px;padding:11px;font-size:15px;font-family:inherit;background:#fff}
+.pills{display:flex;gap:7px;flex-wrap:wrap}.pill{padding:8px 13px;border-radius:11px;border:1px solid #cfd8e3;font-size:14px;background:#fff}.pill.on{background:#0d47a1;color:#fff;border-color:#0d47a1}
+.big{display:block;width:calc(100% - 32px);margin:18px 16px;background:#0d47a1;color:#fff;padding:14px;border-radius:13px;font-weight:700;font-size:16px;border:0}
+.more{display:none}.more.on{display:block}
+.tl{padding:4px 18px}.tl div{font-size:13px;color:#556;padding:7px 0 7px 16px;border-left:2px solid #cfd8e3;position:relative}.tl div:before{content:"";position:absolute;left:-6px;top:12px;width:10px;height:10px;border-radius:5px;background:#0d47a1}
+.kpi{display:flex;gap:8px;padding:12px}.kpi div{flex:1;background:#fff;border-radius:12px;text-align:center;padding:10px 0;font-size:12px;color:#667;border:1px solid #e3e8ef}.kpi b{display:block;font-size:22px;color:#0d47a1}
+.kb{display:flex;gap:6px;padding:0 8px;overflow-x:auto}.col{flex:1;min-width:120px;background:#eaeef5;border-radius:12px;padding:6px}.col h4{margin:3px 3px 7px;font-size:12px}
+.mini{background:#fff;border-radius:8px;padding:7px;font-size:12px;margin-bottom:6px;border-left:3px solid #90a4ae;cursor:pointer}.mini small{color:#889;display:block}
+.wl{padding:6px 16px}.wl .row{display:flex;align-items:center;gap:8px;font-size:13px;margin:6px 0}.wl .row span{width:44px}.wl .bar2{height:12px;border-radius:6px;background:#1e88e5}
+.tg{padding:12px;background:#e6ebe0;min-height:calc(100vh - 140px)}
+.bub{background:#fff;border-radius:13px;padding:10px 12px;font-size:14px;line-height:1.5;margin-bottom:10px;box-shadow:0 1px 1px #0002;white-space:pre-wrap}.bub .w{color:#e65100;font-weight:700;font-size:12px}
+.lk{display:block;background:#e3f2fd;color:#0d47a1;text-align:center;border-radius:9px;padding:8px;margin-top:8px;font-weight:700;border:0;width:100%;font-size:13px}
+.toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:#1b2333e6;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;z-index:9;display:none}
+.sel{display:flex;gap:6px;padding:0 12px 8px}.sel select{flex:1;padding:7px;border-radius:9px;border:1px solid #cfd8e3;font-size:13px}
+</style></head><body><div id="app"></div><div class="toast" id="toast"></div>
+<script>
+const PEOPLE=[{n:"老板",role:"boss"},{n:"阿明",role:"lead",g:"全部"},{n:"小陈",g:"分拨组"},{n:"小林",g:"外省组"},{n:"小吴",g:"站点组"}];
+const STAFF=PEOPLE.filter(p=>!p.role).map(p=>p.n);
+const PROJ=["KHTB","分拨","外省发车","站点","其他"];
+const K="loda_tms_demo_v1";
+function seed(){return{now:9*60+30,seq:7,me:"小陈",tasks:[
+ T(1,"确认永盛分拨站签收","小陈","老板",15*60,14*60,"等待中","分拨","等永盛回复，14:00 未确认就联系站点",{box:"",site:"永盛分拨站"}),
+ T(2,"安排外省货件发车","小林","阿明",16*60,15*60+30,"进行中","外省发车","15:30 确认装车进度"),
+ T(3,"核对交接清单","小吴","阿明",11*60,null,"已完成","站点","已核对并交给站点"),
+ T(4,"GGLU7777130 今日到期 6 箱催签收","小林","老板",10*60,9*60+15,"进行中","KHTB","联系 2 号路司机",{box:"GGLU7777130"}),
+ T(5,"KHTB 未签收清单发站点","小陈","老板",18*60,17*60,"进行中","KHTB","等顶级牛马出表"),
+ T(6,"2 号路 6 箱未签收跟进","小吴","阿明",12*60,11*60,"有风险","KHTB","司机电话打不通"),
+ T(7,"每日 15:20 KHTB 汇总","小陈","老板",15*60+20,15*60,"进行中","KHTB","出表发群",{rep:"每天"})],
+ tg:{},warned:{}}}
+function T(id,t,p,by,due,fu,st,proj,next,x){x=x||{};return{id,t,p,by,due,fu,st,proj,next,box:x.box||"",site:x.site||"",rep:x.rep||"",log:[[8*60+50,by,"新建，派给 "+p],[8*60+55,p,"接单"]].concat(st!=="进行中"?[[9*60+10,p,"改为 "+st+(next?"："+next:"")]]:[]),notes:[]}}
+let S=JSON.parse(localStorage.getItem(K)||"null")||seed();
+let V={tab:"home",chip:"today",draft:null,fg:"全部"};
+const $=s=>document.querySelector(s);
+const hm=m=>m==null?"—":String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+const save=()=>localStorage.setItem(K,JSON.stringify(S));
+const me=()=>PEOPLE.find(p=>p.n===S.me);
+const isMgr=()=>!!me().role;
+function toast(s){const e=$("#toast");e.textContent=s;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",1800)}
+function lv(t){if(t.st==="已完成")return"g";if(S.now>t.due)return"r";if(t.due-S.now<=60)return"y";if(t.st==="等待中")return"w";return"b"}
+function tg(to,w,txt,id){(S.tg[to]=S.tg[to]||[]).push({w:hm(S.now)+" "+w,txt,id,unread:1})}
+function addLog(t,who,txt){t.log.push([S.now,who,txt])}
+function setSt(id,st,why){const t=S.tasks.find(x=>x.id===id);if(st==="有风险"&&!why){why=prompt("卡在哪里？需要谁帮忙？");if(why===null)return}
+ if(st==="等待中"&&!why){why=prompt("在等谁 / 等什么？","等对方回复");if(why===null)return;const f=prompt("下次几点跟进？(HH:MM)",hm(Math.min(S.now+60,t.due-15)));const m=/(\d{1,2}):(\d{2})/.exec(f||"");if(m)t.fu=+m[1]*60+ +m[2]}
+ t.st=st;if(why)t.next=why;if(st==="已完成")t.fu=null;
+ addLog(t,S.me,"改为 "+st+(why?"："+why:""));
+ if(st==="有风险"){tg("阿明","⚠️ 有风险",`「${t.t}」（${t.p}）\n原承诺：${hm(t.due)} 前完成\n现在：${why}`,t.id);tg("老板","⚠️ 需要你拍板",`「${t.t}」（${t.p}）\n原承诺：${hm(t.due)}\n现在：${why}`,t.id)}
+ if(st==="已完成"&&t.by!==S.me)tg(t.by,"✅ 已完成",`${t.p} 完成了「${t.t}」${S.now>t.due?"（超时 "+(S.now-t.due)+" 分钟）":"（按时）"}`,t.id);
+ save();toast("已改为 "+st);render()}
+function tick(n){const a=S.now;S.now+=n;
+ if(a<8*60+30&&S.now>=8*60+30){}
+ S.tasks.filter(t=>t.st!=="已完成").forEach(t=>{
+  const k=x=>x+t.id+"_"+(t.fu||0)+"_"+t.due;
+  if(t.fu!=null&&t.fu>a&&t.fu<=S.now&&!S.warned[k("f")]){S.warned[k("f")]=1;tg(t.p,"⏰ 跟进提醒",`「${t.t}」到跟进时间了\n下一步：${t.next}`,t.id)}
+  if(t.due>a&&t.due<=S.now&&!S.warned[k("o")]){S.warned[k("o")]=1;tg(t.p,"🔴 已超时",`「${t.t}」已超过 ${hm(t.due)}，请马上更新`,t.id);tg("阿明","🔴 超时（抄送组长）",`${t.p} 的「${t.t}」已超过 ${hm(t.due)}`,t.id);addLog(t,"系统","超时，已私聊 "+t.p+" 并抄送组长")}
+ });
+ if(a<18*60&&S.now>=18*60){const o=S.tasks.filter(t=>t.st!=="已完成"),ov=o.filter(t=>S.now>t.due);tg("老板","📊 收工汇总",`今天完成 ${S.tasks.filter(t=>t.st==="已完成").length} 条，未完成 ${o.length} 条，超时 ${ov.length} 条\n${ov.map(t=>"🔴 "+t.t+" · "+t.p).join("\n")}`)}
+ save();const u=(S.tg[S.me]||[]).filter(m=>m.unread).length;toast(`时间到 ${hm(S.now)}`+(u?`，你有 ${u} 条 TG 提醒`:""));render()}
+function morning(){STAFF.forEach(p=>{const o=S.tasks.filter(t=>t.p===p&&t.st!=="已完成");if(o.length)tg(p,"☀️ 早上清单",`${p}，你今天有 ${o.length} 件事${o.some(t=>S.now>t.due)?"，有已超时的":""}：\n`+o.map(t=>"• "+t.t+" "+hm(t.due)).join("\n"))});save();toast("已模拟发送早上清单");render()}
+function go(tab,extra){V.tab=tab;Object.assign(V,extra||{});location.hash=tab==="task"?"#/task/"+V.id:"#/"+tab;render();scrollTo(0,0)}
+function card(t){return`<div class="t ${lv(t)}" onclick="go('task',{id:${t.id}})"><span class="st s-${t.st}">${t.st}</span><div class="n">${t.t}</div>
+<div class="m"><span class="tag">${t.proj}</span>${t.rep?'<span class="tag">🔁 '+t.rep+'</span>':""}${isMgr()?t.p+" · ":""}截止 ${hm(t.due)}${t.fu?" · 跟进 "+hm(t.fu):""}${lv(t)==="r"?' · <b style="color:#c62828">超时 '+(S.now-t.due)+' 分钟</b>':""}<br>${t.next||""}</div>
+${t.st!=="已完成"&&t.p===S.me?`<div class="bt" onclick="event.stopPropagation()"><button onclick="setSt(${t.id},'已完成')">完成</button><button onclick="setSt(${t.id},'等待中')">等待中</button><button style="color:#c62828" onclick="setSt(${t.id},'有风险')">有风险</button></div>`:""}</div>`}
+function home(){const mine=S.tasks.filter(t=>t.p===S.me),sent=S.tasks.filter(t=>t.by===S.me&&t.p!==S.me);
+ const open=mine.filter(t=>t.st!=="已完成").sort((a,b)=>a.due-b.due);
+ const chips=[["today","我的今天"],["wait","等待中"],["sent","我派出的"],["done","已完成"]];
+ let body="";
+ if(V.chip==="today"){const g={r:[],y:[],o:[]};open.forEach(t=>{const l=lv(t);(l==="r"?g.r:l==="y"?g.y:g.o).push(t)});
+  body=(g.r.length?'<div class="sec">🔴 已超时</div>'+g.r.map(card).join(""):"")+(g.y.length?'<div class="sec">🟡 1 小时内到期</div>'+g.y.map(card).join(""):"")+(g.o.length?'<div class="sec">今天</div>'+g.o.map(card).join(""):"");
+  if(!open.length)body=`<div class="empty">🎉 今天没有待办了<br><small>${isMgr()?"你是管理身份，去「看板」看全部，或点 + 派任务":""}</small></div>`}
+ if(V.chip==="wait")body=mine.filter(t=>t.st==="等待中").map(card).join("")||'<div class="empty">没有等待中的任务</div>';
+ if(V.chip==="sent")body=sent.sort((a,b)=>(a.st==="已完成")-(b.st==="已完成")||a.due-b.due).map(card).join("")||'<div class="empty">你还没派出任务，点右下角 + 试试</div>';
+ if(V.chip==="done")body=mine.filter(t=>t.st==="已完成").map(card).join("")||'<div class="empty">还没有完成的</div>';
+ const ov=open.filter(t=>S.now>t.due).length;
+ return hdr(`早安，${S.me} 👋`,`今天 ${open.length} 件待办${ov?" · "+ov+" 件已超时":""}`)+`<div class="chips">${chips.map(([k,l])=>`<button class="chip ${V.chip===k?"on":""}" onclick="V.chip='${k}';render()">${l}</button>`).join("")}</div>`+body}
+function hdr(title,sub,back){return`<div class="hd"><div class="r">${back?`<span onclick="history.length>1?history.back():go('home')" style="font-size:20px;cursor:pointer">←</span>`:""}<b>${title}</b><select onchange="S.me=this.value;V.chip='today';save();render()">${PEOPLE.map(p=>`<option ${p.n===S.me?"selected":""}>${p.n}</option>`).join("")}</select></div><div class="s">${sub}</div></div>
+<div class="bar">🧪 模拟 · 现在 <b>${hm(S.now)}</b><button onclick="tick(30)">+30分</button><button onclick="tick(60)">+1小时</button><button onclick="morning()">早上清单</button><button onclick="if(confirm('恢复示例数据？')){S=seed();save();go('home')}">重置</button></div>`}
+function newTask(){const d=V.draft||(V.draft={t:"",p:isMgr()?STAFF[0]:S.me,due:null,fu:null,proj:"KHTB",box:"",site:"",rep:"",more:false});
+ const quick=[["今天 12:00",12*60],["今天 15:00",15*60],["今天下班",18*60],["明天上午",24*60+10*60]].filter(q=>q[1]>S.now);
+ return hdr("新建任务","必填只有 3 项，其余可选",1)+`<div class="f">
+<div class="lb">① 做什么 *</div><input id="ft" value="${d.t}" placeholder="例如：确认永盛分拨站签收" oninput="V.draft.t=this.value">
+<div class="lb">② 谁负责 *</div><div class="pills">${STAFF.map(p=>`<button class="pill ${d.p===p?"on":""}" onclick="V.draft.p='${p}';render()">${p}</button>`).join("")}</div>
+<div class="lb">③ 什么时候要 *</div><div class="pills">${quick.map(([l,m])=>`<button class="pill ${d.due===m?"on":""}" onclick="V.draft.due=${m};V.draft.fu=${m-60};render()">${l}</button>`).join("")}<input type="time" style="width:120px;padding:8px" value="${d.due!=null&&d.due<1440?hm(d.due):""}" onchange="const[a,b]=this.value.split(':');V.draft.due=a*60+ +b;V.draft.fu=V.draft.due-60;render()"></div>
+<div class="lb">跟进提醒 <small style="color:#889;font-weight:400">（默认截止前 1 小时，私聊负责人）</small></div><input type="time" value="${d.fu!=null?hm(Math.max(0,d.fu%1440)):""}" onchange="const[a,b]=this.value.split(':');V.draft.fu=a*60+ +b">
+<div class="lb" style="cursor:pointer" onclick="V.draft.more=!V.draft.more;render()">${d.more?"▾":"▸"} 更多（可选）：项目、柜号、网点、重复</div>
+<div class="more ${d.more?"on":""}"><div class="pills">${PROJ.map(p=>`<button class="pill ${d.proj===p?"on":""}" onclick="V.draft.proj='${p}';render()">🏷 ${p}</button>`).join("")}</div>
+<div class="lb">📦 柜号 / 箱号</div><input value="${d.box}" placeholder="GGLU7777130" oninput="V.draft.box=this.value">
+<div class="lb">📍 网点</div><input value="${d.site}" placeholder="永盛分拨站" oninput="V.draft.site=this.value">
+<div class="lb">🔁 重复</div><div class="pills">${["","每天","每周一"].map(r=>`<button class="pill ${d.rep===r?"on":""}" onclick="V.draft.rep='${r}';render()">${r||"不重复"}</button>`).join("")}</div></div>
+</div><button class="big" onclick="submitTask()">派出任务 · TG 私聊通知${d.p}</button>`}
+function submitTask(){const d=V.draft;if(!d.t.trim())return toast("先写做什么");if(d.due==null)return toast("选一个截止时间");
+ const id=++S.seq;const t={id,t:d.t.trim(),p:d.p,by:S.me,due:d.due,fu:d.fu,st:"进行中",proj:d.proj,next:"刚派出，等待接单",box:d.box,site:d.site,rep:d.rep,log:[[S.now,S.me,"新建，派给 "+d.p]],notes:[]};
+ S.tasks.push(t);if(d.p!==S.me)tg(d.p,"🆕 新任务",`${S.me} 派给你：「${t.t}」\n截止 ${hm(t.due%1440)}${t.due>=1440?"（明天）":""}，${hm(t.fu%1440)} 会提醒你`,id);
+ V.draft=null;save();toast("已派出，已私聊 "+d.p);go("task",{id})}
+function detail(){const t=S.tasks.find(x=>x.id===+V.id);if(!t)return hdr("找不到任务","",1);
+ const can=t.p===S.me||isMgr()||t.by===S.me;
+ return hdr(t.t,`${t.p} · 截止 ${hm(t.due%1440)} · ${t.by} 派出`,1)+`<div class="f">
+<div class="pills" style="margin-top:8px">${["进行中","等待中","有风险","已完成"].map(s=>`<button class="pill ${t.st===s?"on":""}" ${can?`onclick="if('${s}'!=='${t.st}')setSt(${t.id},'${s}')"`:""}>${s}</button>`).join("")}</div>
+${lv(t)==="r"?`<div style="color:#c62828;font-weight:700;margin-top:10px">🔴 已超时 ${S.now-t.due} 分钟</div>`:""}
+<div class="lb">下一步 / 下次跟进 ${t.fu?"· "+hm(t.fu%1440):""}</div><div style="background:#fff;border:1px solid #e3e8ef;border-radius:11px;padding:11px;font-size:14px">${t.next||"—"}</div>
+<div class="lb">关联</div><div class="pills"><span class="pill">🏷 ${t.proj}</span>${t.box?`<span class="pill">📦 ${t.box}</span>`:""}${t.site?`<span class="pill">📍 ${t.site}</span>`:""}${t.rep?`<span class="pill">🔁 ${t.rep}</span>`:""}<a class="pill" style="text-decoration:none;color:inherit" target="_blank" href="https://l-xi4nggg.github.io/loda-branch-map/">🗺 网点地图</a></div></div>
+<div class="sec" style="margin-top:10px">工作痕迹</div><div class="tl">${t.log.map(l=>`<div>${hm(l[0]%1440)} <b>${l[1]}</b> ${l[2]}</div>`).join("")}${t.notes.map(n=>`<div>${hm(n[0])} <b>${n[1]}</b> 💬 ${n[2]}</div>`).join("")}</div>
+<div class="f" style="display:flex;gap:8px"><input id="nt" placeholder="写备注…"><button class="pill" onclick="const v=$('#nt').value.trim();if(v){S.tasks.find(x=>x.id===${t.id}).notes.push([S.now,S.me,v]);save();render()}">发送</button></div>`}
+function board(){const L=S.tasks.filter(t=>V.fg==="全部"||(PEOPLE.find(p=>p.n===t.p)||{}).g===V.fg||t.proj===V.fg);
+ const open=L.filter(t=>t.st!=="已完成"),ov=open.filter(t=>S.now>t.due),done=L.filter(t=>t.st==="已完成");
+ const ontime=done.length?Math.round(done.filter(t=>!t.log.some(l=>l[2].startsWith("超时"))).length/done.length*100):100;
+ const cols=["进行中","等待中","有风险","已完成"];
+ const wl=STAFF.map(p=>[p,open.filter(t=>t.p===p).length]),mx=Math.max(1,...wl.map(x=>x[1]));
+ return hdr("全部任务",isMgr()?"管理视图 · 点卡片看详情":"所有人的任务（员工正式版只看自己）")+`
+<div class="sel"><select onchange="V.fg=this.value;render()">${["全部","分拨组","外省组","站点组",...PROJ].map(x=>`<option ${V.fg===x?"selected":""}>${x}</option>`).join("")}</select></div>
+<div class="kpi"><div><b>${open.length}</b>未完成</div><div><b style="color:#c62828">${ov.length}</b>已超时</div><div><b>${ontime}%</b>按时率</div></div>
+<div class="kb">${cols.map(c=>{const x=L.filter(t=>t.st===c);return`<div class="col"><h4>${c} ${x.length}</h4>${x.map(t=>`<div class="mini" style="border-left-color:${lv(t)==="r"?"#e53935":lv(t)==="y"?"#ffb300":"#90a4ae"}" onclick="go('task',{id:${t.id}})">${t.t}<small>${t.p} · ${hm(t.due%1440)}</small></div>`).join("")}</div>`}).join("")}</div>
+<div class="sec" style="margin-top:12px">谁手上未完成最多</div><div class="wl">${wl.map(([p,n])=>`<div class="row"><span>${p}</span><div class="bar2" style="width:${n/mx*70}%"></div>${n}</div>`).join("")}</div>`}
+function inbox(){const L=(S.tg[S.me]||[]).slice().reverse();L.forEach(m=>m.unread=0);save();
+ return`<div class="hd" style="background:#229ed9"><div class="r"><b>🤖 LODA 任务助手</b><select onchange="S.me=this.value;save();render()">${PEOPLE.map(p=>`<option ${p.n===S.me?"selected":""}>${p.n}</option>`).join("")}</select></div><div class="s">模拟 TG 私聊 · 不进工作群 · 现在 ${hm(S.now)}</div></div>
+<div class="tg">${L.map(m=>`<div class="bub"><div class="w">${m.w}</div>${m.txt}${m.id?`<button class="lk" onclick="go('task',{id:${m.id}})">打开这条任务</button>`:`<button class="lk" onclick="go('home')">打开我的今天</button>`}</div>`).join("")||'<div class="empty">还没有提醒<br><small>点上方「+30分」「早上清单」或派一条任务给别人试试</small></div>'}</div>`}
+function render(){const unread=(S.tg[S.me]||[]).filter(m=>m.unread).length;
+ const page=V.tab==="home"?home():V.tab==="new"?newTask():V.tab==="task"?detail():V.tab==="board"?board():inbox();
+ const u2=V.tab==="tg"?0:unread;
+ $("#app").innerHTML=`<main>${page}</main>${V.tab!=="new"?`<button class="fab" onclick="V.draft=null;go('new')">+</button>`:""}
+<div class="nav">${[["home","🏠","我的"],["board","📋","看板"],["tg","💬","TG 提醒"]].map(([k,i,l])=>`<button class="${V.tab===k?"on":""}" onclick="go('${k}')"><i>${i}</i>${l}${k==="tg"&&u2?`<span class="badge">${u2}</span>`:""}</button>`).join("")}</div>`}
+function route(){const h=location.hash;let m;if(m=/#\/task\/(\d+)/.exec(h)){V.tab="task";V.id=+m[1]}else if(m=/#\/(home|board|tg|new)/.exec(h))V.tab=m[1];render()}
+window.onhashchange=route;route();
+</script></body></html>
