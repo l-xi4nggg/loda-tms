@@ -1,0 +1,134 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LODA TMS 演示 v2</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e9edf3;font-family:-apple-system,"Microsoft YaHei","PingFang SC","Noto Sans Khmer",sans-serif;color:#1d2433}
+.app{max-width:430px;margin:0 auto;min-height:100vh;background:#f6f7fb;position:relative;padding-bottom:70px}
+.top{background:#1F3864;color:#fff;padding:10px 14px}.top .r{display:flex;justify-content:space-between;align-items:center}
+.top b{font-size:17px}.top select{border:0;border-radius:14px;padding:4px 8px;font-size:13px}
+.clock{display:flex;gap:6px;align-items:center;margin-top:8px;font-size:12px;opacity:.95}.clock button{background:#ffffff26;color:#fff;border:0;border-radius:10px;padding:3px 8px;font-size:12px}
+.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;display:flex;background:#fff;border-top:1px solid #dde2ea;z-index:5}
+.tabs div{flex:1;text-align:center;padding:8px 0 10px;font-size:12px;color:#7a8396;position:relative}.tabs div.on{color:#1F3864;font-weight:700}.tabs i{font-style:normal;display:block;font-size:20px}
+.badge{position:absolute;top:2px;right:22%;background:#e5484d;color:#fff;border-radius:9px;font-size:10px;padding:0 5px}
+.pad{padding:12px}.h{font-weight:700;margin:14px 2px 8px;font-size:14px;color:#47506a}
+.tip{background:#fff7e0;border:1px solid #f3dc9b;border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.5}
+.seg{display:flex;background:#e3e7ef;border-radius:10px;padding:3px;margin-bottom:10px}.seg div{flex:1;text-align:center;padding:6px;border-radius:8px;font-size:13px}.seg .on{background:#fff;font-weight:700}
+.msg{background:#fff;border-radius:12px;padding:9px 11px;margin:8px 0;box-shadow:0 1px 2px #0000000f}.msg .w{font-size:12px;color:#2a7ae2;font-weight:600}.msg .tx{margin:3px 0 6px;font-size:14px;line-height:1.45}
+.msg.bot{background:#e8f5e9}.msg .tm{font-size:11px;color:#98a0b0}
+.acts{display:flex;gap:6px;flex-wrap:wrap}.b{border:0;border-radius:9px;padding:7px 11px;font-size:13px;background:#eef1f6;color:#1d2433}.b.p{background:#1F3864;color:#fff}.b.g{background:#2fa36b;color:#fff}.b.y{background:#f0a020;color:#fff}.b.big{padding:11px 0;flex:1;font-size:15px;font-weight:700}
+.tag{display:inline-block;font-size:11px;border-radius:6px;padding:1px 6px;margin-right:4px;background:#eef1f6;color:#47506a}
+.t{background:#fff;border-radius:12px;padding:11px;margin:8px 0;border-left:5px solid #2a7ae2;box-shadow:0 1px 2px #0000000f}
+.t.r{border-color:#e5484d}.t.y{border-color:#f0a020}.t.w{border-color:#8e7cc3}.t.g{border-color:#2fa36b;opacity:.75}
+.t .n{font-size:15px;font-weight:600;margin:4px 0}.t .m{font-size:12px;color:#6b7386;margin-bottom:8px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.pl{border:1px solid #cfd6e2;background:#fff;border-radius:16px;padding:6px 11px;font-size:13px}.pl.on{background:#1F3864;color:#fff;border-color:#1F3864}
+.lab{font-size:13px;font-weight:700;margin-top:6px;color:#47506a}.lab small{font-weight:400;color:#98a0b0}
+input[type=text]{width:100%;font-size:15px;padding:11px;border:1px solid #cfd6e2;border-radius:10px;margin:6px 0 8px}
+.sheet{position:fixed;inset:0;background:#0006;z-index:9;display:flex;align-items:flex-end;justify-content:center}.sheet>div{background:#fff;width:100%;max-width:430px;border-radius:16px 16px 0 0;padding:14px;max-height:88vh;overflow:auto}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.kpi div{background:#fff;border-radius:10px;padding:8px 4px;text-align:center}.kpi b{display:block;font-size:20px}.kpi span{font-size:11px;color:#6b7386}
+.row{display:flex;justify-content:space-between;background:#fff;border-radius:10px;padding:9px 11px;margin:6px 0;font-size:13.5px}
+.empty{text-align:center;color:#98a0b0;padding:30px 0;font-size:13px}
+.log{font-size:12px;color:#6b7386;border-top:1px dashed #dde2ea;margin-top:8px;padding-top:6px;line-height:1.6}
+#toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#1d2433;color:#fff;padding:8px 14px;border-radius:18px;font-size:13px;display:none;z-index:20}
+.chk{display:flex;align-items:center;gap:8px;font-size:13.5px;padding:4px 0}
+</style></head><body><div class="app" id="app"></div><div id="toast"></div>
+<script>
+const PEOPLE=["阿明","小陈","小林","小吴"],LEAD="阿明",STAFF=PEOPLE.slice(1);
+const TYPES={reply:{n:"回复代理群",i:"💬",cats:["售后·运费错误","售后·网购售后","售前·充值问题","售前·下单问题","售中·录错代码","发货跟进","其他"]},
+ train:{n:"培训代理",i:"🎓",cats:["新站点培训","业务培训","系统操作培训"]},
+ cross:{n:"跨部门对接",i:"🔗",cats:["国内","国际","平台"]}};
+const DEPTS={"国内":["广州网购","佛山快递"],"国际":["金边门店","金边总部客服","本土","永盛分拨仓"],"平台":["KHTB","KH1688","KHPDD"]};
+const ALLD=[].concat(...Object.values(DEPTS));
+const STEPS=["拉进培训群","系统登录和下单演示","价格和时效讲解","陪同完成第一单"];
+const K="loda_tms_v2";
+function seed(){const s={now:9*60,seq:5,me:"小陈",dm:{},grp:"培训群",tasks:[],group:[
+ {id:1,g:"培训群",from:"ឃ្លាំងកោះសូទិន",tx:"单号 LD88231 运费算多了，客户在问",t:8*60+40},
+ {id:2,g:"培训群",from:"ឃ្លាំងកំពង់សៀម",tx:"充值 50 美金还没到账，麻烦看一下",t:8*60+46},
+ {id:3,g:"培训群",from:"ឃ្លាំងស្រយ៉ងកោះកេរ្តិ៍",tx:"本土件可以寄到马德望吗？",t:8*60+52},
+ {id:4,g:"发货群",from:"ឃ្លាំងសៀងឃ្វ៊ាង",tx:"柜号 LEOU2025011 的货到哪里了？客户等了 3 天",t:8*60+35},
+ {id:5,g:"发货群",from:"ឃ្លាំងកោះសូទិន",tx:"LD77120 显示签收，但客户说没收到",t:8*60+58}]};
+ s.tasks=[mk(s,1,"新站点 ឃ្លាំងបាត់ដំបង 培训","train","新站点培训","",  "小陈",LEAD,17*60,"todo"),
+  mk(s,2,"广州网购：代理订单 KH5521 迟迟不发货","cross","国内","广州网购","小陈","小陈",11*60,"wait"),
+  mk(s,3,"KHTB 柜 GGLU7777130 6 箱超时，催分拨","cross","平台","KHTB","小林",LEAD,10*60,"todo"),
+  mk(s,4,"代理录错代码 LD66012 改单","reply","售中·录错代码","","小吴","小吴",9*60+30,"todo")];
+ s.tasks[0].steps=[1,0,0,0];return s}
+function mk(s,id,title,type,cat,dept,who,by,due,st){return{id,title,type,cat,dept,who,by,due,st,waitFor:st==="wait"?dept:"",steps:type==="train"?[0,0,0,0]:null,log:[[8*60+30,by,"新建，派给 "+who]],rem:{}}}
+let S=JSON.parse(localStorage.getItem(K)||"null")||seed(),V={tab:"group",sheet:null,draft:null};
+const save=()=>localStorage.setItem(K,JSON.stringify(S)),$=q=>document.querySelector(q);
+const hm=m=>String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+function toast(s){const e=$("#toast");e.textContent=s;e.style.display="block";clearTimeout(e.t);e.t=setTimeout(()=>e.style.display="none",1900)}
+function dm(to,tx,id){(S.dm[to]=S.dm[to]||[]).push({t:S.now,tx,id,u:1})}
+function lv(t){if(t.st==="done")return"g";if(S.now>t.due)return"r";if(t.st==="wait")return"w";if(t.due-S.now<=30)return"y";return""}
+function T(id){return S.tasks.find(t=>t.id===id)}
+function stTxt(t){return t.st==="done"?"✅ 已完成":t.st==="wait"?"⏳ 等 "+t.waitFor:S.now>t.due?"🔴 已超时":"🔵 进行中"}
+function guess(tx){if(/运费/.test(tx))return["reply","售后·运费错误"];if(/充值/.test(tx))return["reply","售前·充值问题"];if(/下单/.test(tx))return["reply","售前·下单问题"];if(/代码|录错/.test(tx))return["reply","售中·录错代码"];if(/柜号|到哪|签收|没收到/.test(tx))return["reply","发货跟进"];return["reply","其他"]}
+// actions
+function done(id){const t=T(id);t.st="done";t.log.push([S.now,S.me,"完成"]);if(t.src){const m=S.group.find(x=>x.id===t.src);S.group.push({id:Date.now(),g:m.g,from:"🤖 LODA Bot",tx:`✅ #${t.id} 已处理完成（${t.who}）`,t:S.now,bot:1})}save();toast("已完成 👍");render()}
+function waitAsk(id){V.sheet={k:"wait",id};render()}
+function waitSet(id,d){const t=T(id);t.st="wait";t.waitFor=d;t.due=Math.max(t.due,S.now+120);t.log.push([S.now,S.me,"还在等 "+d+"（2 小时后再提醒）"]);V.sheet=null;save();toast("好的，2 小时后再提醒你");render()}
+function answered(gid){S.group.find(x=>x.id===gid).st="answered";save();toast("已直接回复，不建任务");render()}
+function fwd(gid){const m=S.group.find(x=>x.id===gid),[ty,c]=guess(m.tx);V.draft={title:m.tx,type:ty,cat:c,dept:"",who:S.me===LEAD?"小陈":S.me,due:S.now+120,src:gid,from:m.from};V.sheet={k:"new"};render()}
+function newBlank(){V.draft={title:"",type:"reply",cat:"",dept:"",who:S.me===LEAD?"小陈":S.me,due:null};V.sheet={k:"new"};render()}
+function submit(){const d=V.draft;if(!d.title.trim())return toast("先写一句要做什么");if(!d.cat)return toast("选一个分类");if(d.type==="cross"&&!d.dept)return toast("选对接的部门");if(d.due==null)return toast("选一个时间");
+ const id=++S.seq,t={id,title:(d.from?d.from+"："+"":"")+d.title,type:d.type,cat:d.cat,dept:d.dept,who:d.who,by:S.me,due:d.due,st:"todo",waitFor:"",steps:d.type==="train"?[0,0,0,0]:null,src:d.src||null,log:[[S.now,S.me,"新建，派给 "+d.who]],rem:{}};
+ S.tasks.push(t);if(d.src){const m=S.group.find(x=>x.id===d.src);m.st="task";m.tid=id;S.group.push({id:Date.now(),g:m.g,from:"🤖 LODA Bot",tx:`📌 已建任务 #${id}：${d.who} 跟进，${hm(d.due)} 前处理`,t:S.now,bot:1})}
+ if(d.who!==S.me)dm(d.who,`📌 ${S.me} 派给你一件事：\n${t.title}\n⏰ ${hm(t.due)} 前`,id);
+ V.sheet=null;V.draft=null;save();toast("任务已建 #"+id);render()}
+function step(id,i){const t=T(id);t.steps[i]=t.steps[i]?0:1;t.log.push([S.now,S.me,(t.steps[i]?"完成 ":"取消 ")+STEPS[i]]);if(t.steps.every(x=>x)){t.st="done";t.log.push([S.now,S.me,"培训全部完成"])}save();render()}
+function tick(n){const a=S.now;S.now=Math.min(S.now+n,23*60);
+ S.tasks.forEach(t=>{if(t.st==="done")return;
+  if(!t.rem.soon&&t.due-S.now<=30&&t.due>S.now){t.rem.soon=1;dm(t.who,`⏰ 30 分钟内到期：\n${t.title}`,t.id)}
+  if(!t.rem.over&&S.now>t.due){t.rem.over=1;dm(t.who,`🔴 已超时：\n${t.title}\n处理好了点「完成」，还在等就点「还在等」`,t.id);dm(LEAD,`🔴 ${t.who} 有一件超时：\n${t.title}`,t.id)}});
+ if(a<18*60&&S.now>=18*60){const o=S.tasks.filter(t=>t.st!=="done"),d=S.tasks.filter(t=>t.st==="done").length;
+  const byD={};o.filter(t=>t.st==="wait").forEach(t=>byD[t.waitFor]=(byD[t.waitFor]||0)+1);
+  dm(LEAD,`📊 今日汇总 18:00\n完成 ${d} 件，未完成 ${o.length} 件，超时 ${o.filter(t=>S.now>t.due).length} 件\n等外部回复：${Object.entries(byD).map(([k,v])=>k+" "+v).join("、")||"无"}`)}
+ save();render()}
+function reset(){if(confirm("恢复演示初始数据？")){S=seed();V={tab:"group"};save();render()}}
+// views
+function hdr(title){return`<div class="top"><div class="r"><b>${title}</b><select onchange="S.me=this.value;save();render()">${PEOPLE.map(p=>`<option ${p===S.me?"selected":""}>${p}${p===LEAD?"（组长）":""}</option>`).join("")}</select></div>
+<div class="clock">🕘 模拟时间 <b>${hm(S.now)}</b><button onclick="tick(30)">+30分</button><button onclick="tick(60)">+1小时</button><button onclick="tick(Math.max(0,18*60-S.now))">到18:00</button><button onclick="reset()">重置</button></div></div>`}
+function group(){const L=S.group.filter(m=>m.g===S.grp);return hdr("TG 代理群（模拟）")+`<div class="pad">
+<div class="seg">${["培训群","发货群"].map(g=>`<div class="${S.grp===g?"on":""}" onclick="S.grp='${g}';save();render()">${g}</div>`).join("")}</div>
+<div class="tip">👉 规则：<b>一句话能答完的</b>直接在群里回。<b>30 分钟内搞不定，或要等别人回复的</b>，点「转给机器人」建任务。</div>
+${L.map(m=>`<div class="msg ${m.bot?"bot":""}"><div class="w">${m.from} <span class="tm">${hm(m.t)}</span></div><div class="tx">${m.tx}</div>
+${m.bot?"":m.st==="task"?`<span class="tag">📌 已建任务 #${m.tid}</span><span class="tag">${stTxt(T(m.tid))}</span>`:m.st==="answered"?`<span class="tag">✔ 已直接回复</span>`:
+`<div class="acts"><button class="b" onclick="answered(${m.id})">✔ 已直接回复</button><button class="b p" onclick="fwd(${m.id})">↪ 转给机器人建任务</button></div>`}</div>`).join("")}</div>`}
+function card(t,full){const ty=TYPES[t.type];return`<div class="t ${lv(t)}"><div><span class="tag">${ty.i} ${ty.n}</span><span class="tag">${t.cat}${t.dept?" · "+t.dept:""}</span></div>
+<div class="n" onclick="V.open=V.open===${t.id}?null:${t.id};render()">#${t.id} ${t.title}</div><div class="m">${stTxt(t)} · ⏰ ${hm(t.due)} · ${t.who}${t.by!==t.who?" · 来自 "+t.by:""}</div>
+${t.steps?`<div>${STEPS.map((s,i)=>`<label class="chk"><input type="checkbox" ${t.steps[i]?"checked":""} ${t.who===S.me?"":"disabled"} onchange="step(${t.id},${i})">${s}</label>`).join("")}</div>`:""}
+${t.st!=="done"&&t.who===S.me&&!t.steps?`<div class="acts"><button class="b g big" onclick="done(${t.id})">✅ 完成</button><button class="b y big" onclick="waitAsk(${t.id})">⏳ 还在等</button></div>`:""}
+${V.open===t.id||full?`<div class="log">${t.log.map(l=>hm(l[0])+" "+l[1]+"："+l[2]).join("<br>")}</div>`:""}</div>`}
+function mine(){const L=S.tasks.filter(t=>t.who===S.me),o=L.filter(t=>t.st!=="done"),over=o.filter(t=>S.now>t.due),wait=o.filter(t=>t.st==="wait"&&S.now<=t.due),todo=o.filter(t=>t.st==="todo"&&S.now<=t.due).sort((a,b)=>a.due-b.due),dn=L.filter(t=>t.st==="done");
+ const sec=(h,a)=>a.length?`<div class="h">${h}（${a.length}）</div>`+a.map(t=>card(t)).join(""):"";
+ return hdr("我的任务")+`<div class="pad">${o.length?"":`<div class="empty">今天的事都做完了 🎉</div>`}${sec("🔴 已超时",over)}${sec("🔵 要做",todo)}${sec("⏳ 等别人回复",wait)}${sec("✅ 今天已完成",dn)}
+<button class="b p big" style="width:100%;margin-top:12px" onclick="newBlank()">＋ 新建任务</button></div>`}
+function newSheet(){const d=V.draft,ty=TYPES[d.type];const qt=[["2小时后",S.now+120],["今天18:00",18*60],["明天中午",36*60]];
+ return`<div class="sheet" onclick="if(event.target===this){V.sheet=null;render()}"><div>
+<b style="font-size:16px">${d.src?"↪ 转给机器人建任务":"＋ 新建任务"}</b>${d.from?`<div class="tm" style="font-size:12px;color:#6b7386;margin-top:4px">来自 ${d.from}（已自动带入原消息和分类）</div>`:""}
+<div class="lab">要做什么</div><input type="text" value="${d.title.replace(/"/g,"&quot;")}" oninput="V.draft.title=this.value" placeholder="一句话写清楚，例如：LD88231 运费退差价">
+<div class="lab">类型</div><div class="pills">${Object.entries(TYPES).map(([k,v])=>`<span class="pl ${d.type===k?"on":""}" onclick="V.draft.type='${k}';V.draft.cat='';V.draft.dept='';render()">${v.i} ${v.n}</span>`).join("")}</div>
+<div class="lab">分类</div><div class="pills">${ty.cats.map(c=>`<span class="pl ${d.cat===c?"on":""}" onclick="V.draft.cat='${c}';V.draft.dept='';render()">${c}</span>`).join("")}</div>
+${d.type==="cross"&&d.cat?`<div class="lab">对接哪个部门</div><div class="pills">${DEPTS[d.cat].map(x=>`<span class="pl ${d.dept===x?"on":""}" onclick="V.draft.dept='${x}';render()">${x}</span>`).join("")}</div>`:""}
+${d.type==="train"?`<div class="tip" style="margin-bottom:8px">培训任务会自动带上 4 步清单：${STEPS.join(" → ")}</div>`:""}
+<div class="lab">谁跟进</div><div class="pills">${STAFF.map(p=>`<span class="pl ${d.who===p?"on":""}" onclick="V.draft.who='${p}';render()">${p}${p===S.me?"（我）":""}</span>`).join("")}</div>
+<div class="lab">什么时候前处理好</div><div class="pills">${qt.map(([l,v])=>`<span class="pl ${d.due===v?"on":""}" onclick="V.draft.due=${v};render()">${l}</span>`).join("")}</div>
+<div class="acts" style="margin-top:6px"><button class="b big" onclick="V.sheet=null;render()">取消</button><button class="b p big" onclick="submit()">建任务</button></div></div></div>`}
+function waitSheet(){const t=T(V.sheet.id);return`<div class="sheet" onclick="if(event.target===this){V.sheet=null;render()}"><div><b>在等谁回复？</b><div class="tm" style="font-size:12px;color:#6b7386;margin:4px 0 8px">#${t.id} ${t.title}</div>
+<div class="pills">${["代理"].concat(ALLD).map(x=>`<span class="pl" onclick="waitSet(${t.id},'${x}')">${x}</span>`).join("")}</div><div class="tm" style="font-size:12px;color:#6b7386">选好后机器人 2 小时后再提醒你</div></div></div>`}
+function inbox(){const L=(S.dm[S.me]||[]).slice().reverse();L.forEach(m=>m.u=0);save();
+ return hdr("🤖 机器人私聊提醒")+`<div class="pad"><div class="tip">机器人只在私聊里提醒你，不在群里刷屏。点按钮就能处理，不用打字。</div>
+${L.length?L.map(m=>{const t=m.id&&T(m.id);return`<div class="msg bot"><div class="w">LODA Bot <span class="tm">${hm(m.t)}</span></div><div class="tx" style="white-space:pre-line">${m.tx}</div>
+${t&&t.st!=="done"&&t.who===S.me&&!t.steps?`<div class="acts"><button class="b g" onclick="done(${t.id})">✅ 完成</button><button class="b y" onclick="waitAsk(${t.id})">⏳ 还在等</button><button class="b" onclick="V.tab='mine';V.open=${t.id};render()">打开</button></div>`:t&&t.st==="done"?`<span class="tag">✅ 已完成</span>`:""}</div>`}).join(""):`<div class="empty">还没有提醒。点上面「+30分」「+1小时」模拟时间走动试试。</div>`}</div>`}
+function board(){if(S.me!==LEAD)return hdr("看板")+`<div class="pad"><div class="empty">看板只给组长看。右上角切换成「阿明（组长）」试试。</div></div>`;
+ const o=S.tasks.filter(t=>t.st!=="done"),over=o.filter(t=>S.now>t.due),w=o.filter(t=>t.st==="wait"),dn=S.tasks.filter(t=>t.st==="done");
+ const byD={};w.forEach(t=>byD[t.waitFor]=(byD[t.waitFor]||0)+1);const byT={};S.tasks.forEach(t=>{byT[t.type]=byT[t.type]||[0,0];byT[t.type][t.st==="done"?1:0]++});
+ return hdr("组长看板")+`<div class="pad"><div class="kpi"><div><b>${o.length}</b><span>未完成</span></div><div><b style="color:#e5484d">${over.length}</b><span>已超时</span></div><div><b style="color:#8e7cc3">${w.length}</b><span>等外部</span></div><div><b style="color:#2fa36b">${dn.length}</b><span>已完成</span></div></div>
+<div class="h">👥 每个人手上</div>${STAFF.map(p=>{const a=o.filter(t=>t.who===p);return`<div class="row"><span>${p}</span><span>${a.length} 件${a.filter(t=>S.now>t.due).length?` · <b style="color:#e5484d">超时 ${a.filter(t=>S.now>t.due).length}</b>`:""}</span></div>`}).join("")}
+<div class="h">🔗 在等哪个部门</div>${Object.keys(byD).length?Object.entries(byD).map(([k,v])=>`<div class="row"><span>${k}</span><span>${v} 件</span></div>`).join(""):`<div class="row"><span>没有在等的</span><span></span></div>`}
+<div class="h">📂 三类任务</div>${Object.entries(TYPES).map(([k,v])=>`<div class="row"><span>${v.i} ${v.n}</span><span>未完成 ${(byT[k]||[0,0])[0]} · 已完成 ${(byT[k]||[0,0])[1]}</span></div>`).join("")}
+${over.length?`<div class="h">🔴 超时清单</div>`+over.map(t=>card(t)).join(""):""}</div>`}
+function render(){const un=(S.dm[S.me]||[]).filter(m=>m.u).length,mn=S.tasks.filter(t=>t.who===S.me&&t.st!=="done").length;
+ const body={group,mine,inbox,board}[V.tab]();
+ const tabs=[["group","💬","代理群"],["mine","📋","我的任务",mn],["inbox","🤖","机器人",V.tab==="inbox"?0:un],["board","📊","看板"]];
+ $("#app").innerHTML=body+`<div class="tabs">${tabs.map(([k,i,n,b])=>`<div class="${V.tab===k?"on":""}" onclick="V.tab='${k}';V.open=null;render()"><i>${i}</i>${n}${b?`<span class="badge">${b}</span>`:""}</div>`).join("")}</div>`+
+ (V.sheet?V.sheet.k==="new"?newSheet():waitSheet():"")}
+render();
+</script></body></html>
